@@ -64,9 +64,9 @@ def asn_neighbours(asn: str) -> dict:
 def counts(data: dict) -> dict[str, int]:
     resources = data.get("resources", {})
     return {
-        "ASNs": len(resources.get("asn", [])),
-        "IPv4 prefixes": len(resources.get("ipv4", [])),
-        "IPv6 prefixes": len(resources.get("ipv6", [])),
+        "Номера автономных систем (ASN)": len(resources.get("asn", [])),
+        "Префиксы IPv4": len(resources.get("ipv4", [])),
+        "Префиксы IPv6": len(resources.get("ipv6", [])),
     }
 
 
@@ -78,9 +78,9 @@ def source_note() -> None:
 
 
 def overview_page() -> None:
-    st.markdown('<div class="atlas-kicker">GLOBAL CONNECTIVITY · RESEARCH PROJECT</div>', unsafe_allow_html=True)
+    st.markdown('<div class="atlas-kicker">ГЛОБАЛЬНАЯ СВЯЗНОСТЬ · ИССЛЕДОВАТЕЛЬСКИЙ ПРОЕКТ</div>', unsafe_allow_html=True)
     st.title("Internet Atlas")
-    st.write("Explore the infrastructure behind the internet — networks, routing, services and connectivity disruptions.")
+    st.write("Исследуйте инфраструктуру интернета: сети, маршрутизацию, онлайн-сервисы и причины перебоев связи.")
 
     try:
         data = country_data("uz")
@@ -88,36 +88,36 @@ def overview_page() -> None:
         cols = st.columns(3)
         for col, (label, value) in zip(cols, values.items()):
             col.metric(label, f"{value:,}")
-        st.caption(f"Country snapshot: {data.get('query_time', 'latest available data')} · Uzbekistan")
+        st.caption(f"Снимок данных по стране: {data.get('query_time', 'последние доступные данные')} · Uzbekistan")
     except RIPEstatError as exc:
         st.warning(f"RIPEstat data is temporarily unavailable: {exc}")
 
     left, right = st.columns([1.25, 1])
     with left:
-        st.subheader("Explore")
+        st.subheader("Разделы")
         st.markdown(
-            "- **Country Explorer:** compare registered internet resources.\n"
-            "- **ASN Explorer:** inspect networks and observed BGP neighbours.\n"
-            "- **Services:** understand how apps and games reach online infrastructure.\n"
-            "- **Outages:** study cable cuts, routing failures, cyber incidents and restrictions."
+            "- **Обзор стран:** сравнение зарегистрированных интернет-ресурсов.\n"
+            "- **Обзор ASN:** изучение сетей и обнаруженных соседей BGP.\n"
+            "- **Сервисы:** как приложения и игры подключаются к интернет-инфраструктуре.\n"
+            "- **Сбои:** повреждения кабелей, сбои маршрутизации, киберинциденты и ограничения."
         )
     with right:
-        st.subheader("Evidence first")
+        st.subheader("Сначала факты")
         st.markdown(
-            '<div class="atlas-note"><b>Important:</b> a BGP relationship is not a physical cable route. '
+            '<div class="atlas-note"><b>Важно:</b> a BGP relationship is not a physical cable route. '
             'A service-flow diagram is not a verified map of private server locations. '
             'We label measured facts, official statements and hypotheses separately.</div>',
             unsafe_allow_html=True,
         )
-        st.write("Initial regional focus: **Uzbekistan and Central Asia**.")
+        st.write("Основной регион исследования: **Узбекистан и Центральная Азия**.")
     source_note()
 
 
 def country_page() -> None:
-    st.title("Country Explorer")
-    st.write("Compare the internet number resources associated with selected countries.")
+    st.title("Обзор стран")
+    st.write("Сравнение зарегистрированных интернет-ресурсов выбранных стран.")
     selected = st.multiselect(
-        "Countries",
+        "Страны",
         list(COUNTRIES),
         default=["Uzbekistan", "Kazakhstan", "Kyrgyzstan", "Tajikistan"],
         max_selections=8,
@@ -127,7 +127,7 @@ def country_page() -> None:
         return
 
     rows = []
-    progress = st.progress(0, text="Loading RIPEstat data…")
+    progress = st.progress(0, text="Загрузка данных RIPEstat…")
     for index, name in enumerate(selected, start=1):
         code, iso3 = COUNTRIES[name]
         try:
@@ -135,15 +135,15 @@ def country_page() -> None:
             rows.append({"Country": name, "ISO-3": iso3, **counts(data), "Snapshot": data.get("query_time", "Latest")})
         except RIPEstatError as exc:
             st.warning(f"{name}: {exc}")
-        progress.progress(index / len(selected), text=f"Checked {name}")
+        progress.progress(index / len(selected), text=f"Проверена страна: {name}")
     progress.empty()
 
     if not rows:
-        st.error("No data returned. Please try again later.")
+        st.error("Данные не получены. Попробуйте позже.")
         return
 
     frame = pd.DataFrame(rows)
-    metric = st.selectbox("Map metric", ["ASNs", "IPv4 prefixes", "IPv6 prefixes"])
+    metric = st.selectbox("Показатель на карте", ["Номера автономных систем (ASN)", "Префиксы IPv4", "Префиксы IPv6"])
     left, right = st.columns([1.2, 1])
     with left:
         fig = px.choropleth(
@@ -153,23 +153,23 @@ def country_page() -> None:
         fig.update_layout(margin=dict(l=0, r=0, t=50, b=0), geo=dict(showframe=False, showcoastlines=True))
         st.plotly_chart(fig, use_container_width=True)
     with right:
-        melted = frame.melt(id_vars="Country", value_vars=["ASNs", "IPv4 prefixes", "IPv6 prefixes"], var_name="Resource", value_name="Count")
+        melted = frame.melt(id_vars="Country", value_vars=["Номера автономных систем (ASN)", "Префиксы IPv4", "Префиксы IPv6"], var_name="Resource", value_name="Count")
         fig = px.bar(melted, x="Country", y="Count", color="Resource", barmode="group", title="Resource counts")
         fig.update_layout(margin=dict(l=0, r=0, t=50, b=0), legend_title_text="")
         st.plotly_chart(fig, use_container_width=True)
 
     st.dataframe(frame.drop(columns=["ISO-3"]), use_container_width=True, hide_index=True)
-    st.info("These are registry counts. They do not show traffic volume, internet speed, quality or the route taken by a particular user.")
+    st.info("Это количество ресурсов в реестрах. Оно не отражает объём трафика, скорость и качество интернета или маршрут конкретного пользователя.")
     source_note()
 
 
 def asn_page() -> None:
-    st.title("ASN Explorer")
-    st.write("Inspect an Autonomous System and the neighbours observed in RIPE routing data.")
+    st.title("Обзор ASN")
+    st.write("Изучите автономную систему и соседние сети, обнаруженные в данных маршрутизации RIPE.")
     raw_asn = st.text_input("ASN", value="3333", placeholder="Example: AS3333")
-    limit = st.slider("Neighbours to display", 5, 30, 15)
+    limit = st.slider("Количество соседних сетей", 5, 30, 15)
 
-    if st.button("Explore ASN", type="primary"):
+    if st.button("Исследовать ASN", type="primary"):
         try:
             asn = normalize_asn(raw_asn)
             details = asn_overview(asn)
@@ -180,21 +180,21 @@ def asn_page() -> None:
 
     result = st.session_state.get("asn_result")
     if not result:
-        st.caption("Enter an ASN and select Explore ASN.")
+        st.caption("Enter an ASN and select Исследовать ASN.")
         return
 
     asn, details, peers, shown = result
     col1, col2 = st.columns(2)
-    col1.metric("Network", asn)
-    col1.write(f"**Holder:** {details.get('holder') or 'Not listed'}")
-    col1.write(f"**Announced:** {'Yes' if details.get('announced') else 'No / not visible'}")
+    col1.metric("Сеть", asn)
+    col1.write(f"**Владелец:** {details.get('holder') or 'Не указан'}")
+    col1.write(f"**Анонсируется:** {'Да' if details.get('announced') else 'Нет / нет данных'}")
     neighbour_counts = peers.get("neighbour_counts", {})
-    col2.metric("Observed unique neighbours", neighbour_counts.get("unique", "—"))
-    col2.write(f"**Left:** {neighbour_counts.get('left', '—')} · **Right:** {neighbour_counts.get('right', '—')}")
+    col2.metric("Уникальные обнаруженные соседи", neighbour_counts.get("unique", "—"))
+    col2.write(f"**Слева:** {neighbour_counts.get('left', '—')} · **Справа:** {neighbour_counts.get('right', '—')}")
 
     records = peers.get("neighbours", [])
     if not records:
-        st.info("No neighbour observations were returned for this ASN.")
+        st.info("Для этого ASN данные о соседних сетях не найдены.")
         return
 
     graph = build_asn_graph(asn, records, max_nodes=shown)
@@ -216,7 +216,7 @@ def asn_page() -> None:
             hovertext=[node["hover"] for node in graph["nodes"]],
             hoverinfo="text", showlegend=False,
         ))
-        fig.update_layout(title="Observed AS-neighbour relationships", height=500,
+        fig.update_layout(title="Обнаруженные связи между автономными системами", height=500,
                           xaxis=dict(visible=False), yaxis=dict(visible=False),
                           margin=dict(l=5, r=5, t=50, b=5),
                           plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
@@ -225,29 +225,29 @@ def asn_page() -> None:
     table = []
     for item in records[:shown]:
         table.append({
-            "Neighbour ASN": f"AS{item.get('asn', '—')}",
-            "Position": item.get("type", item.get("position", "—")),
-            "Path count": item.get("power", item.get("path_count", "—")),
-            "IPv4 peers": item.get("v4_peers", "—"),
-            "IPv6 peers": item.get("v6_peers", "—"),
+            "ASN соседней сети": f"AS{item.get('asn', '—')}",
+            "Положение": item.get("type", item.get("position", "—")),
+            "Количество маршрутов": item.get("power", item.get("path_count", "—")),
+            "Соседи IPv4": item.get("v4_peers", "—"),
+            "Соседи IPv6": item.get("v6_peers", "—"),
         })
     st.dataframe(pd.DataFrame(table), use_container_width=True, hide_index=True)
-    st.caption("BGP neighbours are observed in routing paths. They do not prove a direct physical cable connection.")
+    st.caption("Соседи BGP определяются по маршрутам передачи данных. Это не доказывает наличие прямого физического кабельного соединения.")
 
 
 SERVICE_FLOWS = {
-    "Telegram": ["Your device", "Wi-Fi / mobile operator", "DNS and internet routing", "Telegram service infrastructure"],
-    "Call of Duty: Mobile": ["Your device", "Wi-Fi / mobile operator", "Login and matchmaking services", "Regional game session server"],
-    "Mobile Legends: Bang Bang": ["Your device", "Wi-Fi / mobile operator", "Login and matchmaking services", "Regional game session server"],
-    "Microsoft Word / Excel": ["Your device", "Wi-Fi / mobile operator", "Microsoft sign-in and cloud services", "OneDrive / SharePoint when cloud files are used"],
-    "YouTube": ["Your device", "Wi-Fi / mobile operator", "Google service endpoints", "CDN or nearby video cache"],
+    "Telegram": ["Ваше устройство", "Wi-Fi / мобильный оператор", "DNS и маршрутизация интернета", "Инфраструктура Telegram"],
+    "Call of Duty: Mobile": ["Ваше устройство", "Wi-Fi / мобильный оператор", "Сервисы входа и подбора игроков", "Региональный игровой сервер"],
+    "Mobile Legends: Bang Bang": ["Ваше устройство", "Wi-Fi / мобильный оператор", "Сервисы входа и подбора игроков", "Региональный игровой сервер"],
+    "Microsoft Word / Excel": ["Ваше устройство", "Wi-Fi / мобильный оператор", "Сервисы входа Microsoft и облачные службы", "OneDrive / SharePoint при работе с облачными файлами"],
+    "YouTube": ["Ваше устройство", "Wi-Fi / мобильный оператор", "Серверы сервисов Google", "CDN или ближайший кэш видеоконтента"],
 }
 
 
 def services_page() -> None:
-    st.title("How Services Connect")
-    st.write("A simplified model of the stages between your device and an online service.")
-    service = st.selectbox("Choose a service", list(SERVICE_FLOWS))
+    st.title("Как работают сервисы")
+    st.write("Упрощённая схема этапов соединения между вашим устройством и онлайн-сервисом.")
+    service = st.selectbox("Выберите сервис", list(SERVICE_FLOWS))
     for index, stage in enumerate(SERVICE_FLOWS[service], start=1):
         st.container(border=True).markdown(f"**{index}. {stage}**")
     st.warning(
@@ -262,25 +262,25 @@ def services_page() -> None:
 
 
 def outages_page() -> None:
-    st.title("Outages, Resilience & Geopolitics")
-    scenario = st.selectbox("Disruption scenario", [
-        "Submarine or terrestrial fibre cut", "BGP routing incident", "DDoS attack",
-        "Power or data-centre outage", "Government-imposed restrictions",
-        "War-related physical or cyber disruption",
+    st.title("Сбои, устойчивость и геополитика")
+    scenario = st.selectbox("Сценарий сбоя", [
+        "Повреждение подводного или наземного оптоволоконного кабеля", "Сбой маршрутизации BGP", "DDoS-атака",
+        "Отключение питания или сбой дата-центра", "Ограничения со стороны государства",
+        "Физические или киберинциденты, связанные с войной",
     ])
     explanations = {
-        "Submarine or terrestrial fibre cut": "A cable or landing facility is damaged. Traffic may reroute, but remaining paths can become congested.",
-        "BGP routing incident": "Routes can be withdrawn or incorrectly announced. Some destinations may become unreachable while local access still works.",
-        "DDoS attack": "A target or upstream network is flooded. Mitigation can filter traffic, add latency or temporarily affect services.",
-        "Power or data-centre outage": "Loss of power, cooling or facility connectivity can affect servers and network equipment.",
-        "Government-imposed restrictions": "Blocking, throttling or shutdown orders can affect selected services, protocols or wider connectivity.",
-        "War-related physical or cyber disruption": "Conflict can increase risks to cables, power systems, data centres, satellites and network operators. Timing alone does not prove causation.",
+        "Повреждение подводного или наземного оптоволоконного кабеля": "Повреждается кабель или береговая станция. Трафик может пойти обходным маршрутом, но оставшиеся каналы могут быть перегружены.",
+        "Сбой маршрутизации BGP": "Маршруты могут быть отозваны или ошибочно объявлены. Некоторые ресурсы становятся недоступны, хотя локальное подключение продолжает работать.",
+        "DDoS-атака": "Целевая система или вышестоящая сеть перегружается потоком запросов. Защита фильтрует трафик, что может увеличить задержку или временно нарушить работу сервисов.",
+        "Отключение питания или сбой дата-центра": "Отключение электричества, охлаждения или связи в дата-центре может повлиять на серверы и сетевое оборудование.",
+        "Ограничения со стороны государства": "Блокировки, ограничение скорости или распоряжения об отключении могут затронуть отдельные сервисы, протоколы или доступ к интернету в целом.",
+        "Физические или киберинциденты, связанные с войной": "Военные конфликты повышают риски для кабелей, энергосистем, дата-центров, спутников и операторов связи. Совпадение по времени само по себе не доказывает причинно-следственную связь.",
     }
     st.info(explanations[scenario])
-    st.subheader("Basic checks on your own computer")
+    st.subheader("Базовая диагностика на компьютере")
     st.code("ping 1.1.1.1 -n 20\ntracert 1.1.1.1\nnslookup telegram.org", language="powershell")
-    st.caption("These checks help examine reachability, route visibility and DNS. One test cannot identify the cause of an outage.")
-    st.subheader("Future incident data")
+    st.caption("Эти команды помогают проверить доступность узла, маршрут и работу DNS. Одного теста недостаточно, чтобы определить причину сбоя.")
+    st.subheader("Источники данных о сбоях")
     st.markdown(
         "- [IODA](https://ioda.inetintel.cc.gatech.edu/) — internet outage observations.\n"
         "- [OONI](https://ooni.org/) — measurements of censorship and network interference.\n"
@@ -289,16 +289,16 @@ def outages_page() -> None:
 
 
 def sources_page() -> None:
-    st.title("Sources & Methodology")
+    st.title("Источники и методология")
     st.markdown(
         """
-        **Live data in version 0.1**
+        **Данные в реальном времени в версии 0.1**
         - [RIPEstat Data API](https://stat.ripe.net/docs/data-api/ripestat-data-api)
         - [Country Resource List](https://stat.ripe.net/docs/data-api/api-endpoints/country-resource-list.html)
-        - [AS Overview](https://stat.ripe.net/docs/data-api/api-endpoints/as-overview.html)
+        - [AS Главная](https://stat.ripe.net/docs/data-api/api-endpoints/as-overview.html)
         - [ASN Neighbours](https://stat.ripe.net/docs/data-api/api-endpoints/asn-neighbours.html)
 
-        **Planned research sources**
+        **Дополнительные источники для исследования**
         - [RIPE Atlas](https://atlas.ripe.net/)
         - [PeeringDB](https://www.peeringdb.com/)
         - [CAIDA](https://www.caida.org/)
@@ -307,29 +307,29 @@ def sources_page() -> None:
         - [TeleGeography Submarine Cable Map](https://www.submarinecablemap.com/)
         """
     )
-    st.caption("Internet Atlas is an independent educational project and is not affiliated with the listed organisations.")
+    st.caption("Internet Atlas — независимый образовательный проект, не связанный с перечисленными организациями.")
 
 
 with st.sidebar:
     st.markdown("## 🌐 Internet Atlas")
-    st.caption("Mapping the infrastructure behind the internet")
-    page = st.radio("Explore", [
-        "Overview", "Country Explorer", "ASN Explorer",
-        "How Services Connect", "Outages & Geopolitics", "Sources & Methodology",
+    st.caption("Карта инфраструктуры глобального интернета")
+    page = st.radio("Разделы", [
+        "Главная", "Обзор стран", "Обзор ASN",
+        "Как работают сервисы", "Сбои и геополитика", "Источники и методология",
     ], label_visibility="collapsed")
     st.divider()
-    st.caption("Version 0.1 · Research prototype")
+    st.caption("Версия 0.1 · Исследовательский прототип")
     st.caption(f"{datetime.now(timezone.utc).date().isoformat()} UTC")
 
-if page == "Overview":
+if page == "Главная":
     overview_page()
-elif page == "Country Explorer":
+elif page == "Обзор стран":
     country_page()
-elif page == "ASN Explorer":
+elif page == "Обзор ASN":
     asn_page()
-elif page == "How Services Connect":
+elif page == "Как работают сервисы":
     services_page()
-elif page == "Outages & Geopolitics":
+elif page == "Сбои и геополитика":
     outages_page()
 else:
     sources_page()
