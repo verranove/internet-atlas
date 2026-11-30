@@ -328,10 +328,10 @@ def sources_page() -> None:
     st.markdown(
         """
         **Данные в реальном времени в версии 0.1**
-        - [RIPEstat Data API](https://stat.ripe.net/docs/data-api/ripestat-data-api)
-        - [Country Resource List](https://stat.ripe.net/docs/data-api/api-endpoints/country-resource-list.html)
-        - [AS Overview](https://stat.ripe.net/docs/data-api/api-endpoints/as-overview.html)
-        - [ASN Neighbours](https://stat.ripe.net/docs/data-api/api-endpoints/asn-neighbours.html)
+        - [API данных RIPEstat](https://stat.ripe.net/docs/data-api/ripestat-data-api)
+        - [Список ресурсов страны](https://stat.ripe.net/docs/data-api/api-endpoints/country-resource-list.html)
+        - [Обзор автономной системы](https://stat.ripe.net/docs/data-api/api-endpoints/as-overview.html)
+        - [Соседние автономные системы](https://stat.ripe.net/docs/data-api/api-endpoints/asn-neighbours.html)
 
         **Дополнительные источники для исследования**
         - [RIPE Atlas](https://atlas.ripe.net/)
