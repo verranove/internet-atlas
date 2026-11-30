@@ -29,26 +29,26 @@ def _get_data(endpoint: str, params: dict[str, str]) -> dict[str, Any]:
         response.raise_for_status()
         payload = response.json()
     except requests.Timeout as exc:
-        raise RIPEstatError("RIPEstat request timed out. Try again later.") from exc
+        raise RIPEstatError("Превышено время ожидания ответа RIPEstat. Попробуйте позже.") from exc
     except requests.RequestException as exc:
-        raise RIPEstatError(f"Could not reach RIPEstat: {exc}") from exc
+        raise RIPEstatError(f"Не удалось подключиться к RIPEstat: {exc}") from exc
     except ValueError as exc:
-        raise RIPEstatError("RIPEstat returned invalid JSON.") from exc
+        raise RIPEstatError("RIPEstat вернул данные в неверном формате JSON.") from exc
 
     if not isinstance(payload, dict):
-        raise RIPEstatError("RIPEstat returned an unexpected response.")
+        raise RIPEstatError("RIPEstat вернул неожиданный ответ.")
     if payload.get("status") != "ok":
         raise RIPEstatError(str(payload.get("messages") or payload.get("status") or "Unknown API error"))
     data = payload.get("data")
     if not isinstance(data, dict):
-        raise RIPEstatError("RIPEstat response does not contain a data object.")
+        raise RIPEstatError("В ответе RIPEstat отсутствует блок данных.")
     return data
 
 
 def fetch_country_resources(country_code: str) -> dict[str, Any]:
     code = country_code.strip().lower()
     if not re.fullmatch(r"[a-z]{2}", code):
-        raise ValueError("Use a two-letter ISO country code.")
+        raise ValueError("Укажите двухбуквенный код страны по ISO.")
     return _get_data("country-resource-list", {"resource": code, "v4_format": "prefix"})
 
 
@@ -57,10 +57,10 @@ def normalize_asn(value: str) -> str:
     if cleaned.startswith("AS"):
         cleaned = cleaned[2:]
     if not cleaned.isdigit():
-        raise ValueError("Enter an ASN as digits, for example 3333 or AS3333.")
+        raise ValueError("Введите ASN цифрами, например 3333 или AS3333.")
     number = int(cleaned)
     if number < 1 or number > 4_294_967_294:
-        raise ValueError("ASN is outside the valid public range.")
+        raise ValueError("ASN находится вне допустимого диапазона.")
     return f"AS{number}"
 
 
