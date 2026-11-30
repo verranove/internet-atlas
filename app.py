@@ -88,9 +88,9 @@ def overview_page() -> None:
         cols = st.columns(3)
         for col, (label, value) in zip(cols, values.items()):
             col.metric(label, f"{value:,}")
-        st.caption(f"Снимок данных по стране: {data.get('query_time', 'последние доступные данные')} · Uzbekistan")
+        st.caption(f"Снимок данных по стране: {data.get('query_time', 'последние доступные данные')} · Узбекистан")
     except RIPEstatError as exc:
-        st.warning(f"RIPEstat data is temporarily unavailable: {exc}")
+        st.warning(f"Данные RIPEstat временно недоступны: {exc}")
 
     left, right = st.columns([1.25, 1])
     with left:
@@ -123,7 +123,7 @@ def country_page() -> None:
         max_selections=8,
     )
     if not selected:
-        st.info("Select at least one country.")
+        st.info("Выберите хотя бы одну страну.")
         return
 
     rows = []
@@ -143,7 +143,15 @@ def country_page() -> None:
         return
 
     frame = pd.DataFrame(rows)
-    metric = st.selectbox("Показатель на карте", ["Номера автономных систем (ASN)", "Префиксы IPv4", "Префиксы IPv6"])
+    metric = st.selectbox(
+        "Показатель на карте",
+        ["ASNs", "IPv4 prefixes", "IPv6 prefixes"],
+        format_func=lambda value: {
+            "ASNs": "Номера автономных систем (ASN)",
+            "IPv4 prefixes": "Префиксы IPv4",
+            "IPv6 prefixes": "Префиксы IPv6",
+        }[value],
+    )
     left, right = st.columns([1.2, 1])
     with left:
         fig = px.choropleth(
@@ -166,7 +174,7 @@ def country_page() -> None:
 def asn_page() -> None:
     st.title("Обзор ASN")
     st.write("Изучите автономную систему и соседние сети, обнаруженные в данных маршрутизации RIPE.")
-    raw_asn = st.text_input("ASN", value="3333", placeholder="Example: AS3333")
+    raw_asn = st.text_input("ASN", value="3333", placeholder="Например: AS3333")
     limit = st.slider("Количество соседних сетей", 5, 30, 15)
 
     if st.button("Исследовать ASN", type="primary"):
@@ -180,7 +188,7 @@ def asn_page() -> None:
 
     result = st.session_state.get("asn_result")
     if not result:
-        st.caption("Enter an ASN and select Исследовать ASN.")
+        st.caption("Введите ASN и нажмите «Исследовать ASN».")
         return
 
     asn, details, peers, shown = result
@@ -256,9 +264,9 @@ def services_page() -> None:
         "only when supported by official documentation or repeatable measurements."
     )
     if service == "Telegram":
-        st.markdown("[Telegram technical FAQ](https://core.telegram.org/techfaq)")
+        st.markdown("[Технический FAQ Telegram](https://core.telegram.org/techfaq)")
     elif service.startswith("Microsoft"):
-        st.markdown("[Microsoft 365 network connectivity principles](https://learn.microsoft.com/en-us/microsoft-365/enterprise/microsoft-365-network-connectivity-principles)")
+        st.markdown("[Принципы сетевого подключения Microsoft 365](https://learn.microsoft.com/en-us/microsoft-365/enterprise/microsoft-365-network-connectivity-principles)")
 
 
 def outages_page() -> None:
