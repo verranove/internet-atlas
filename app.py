@@ -64,9 +64,9 @@ def asn_neighbours(asn: str) -> dict:
 def counts(data: dict) -> dict[str, int]:
     resources = data.get("resources", {})
     return {
-        "Номера автономных систем (ASN)": len(resources.get("asn", [])),
-        "Префиксы IPv4": len(resources.get("ipv4", [])),
-        "Префиксы IPv6": len(resources.get("ipv6", [])),
+        "ASNs": len(resources.get("asn", [])),
+        "IPv4 prefixes": len(resources.get("ipv4", [])),
+        "IPv6 prefixes": len(resources.get("ipv6", [])),
     }
 
 
@@ -87,7 +87,12 @@ def overview_page() -> None:
         values = counts(data)
         cols = st.columns(3)
         for col, (label, value) in zip(cols, values.items()):
-            col.metric(label, f"{value:,}")
+            display_label = {
+                "ASNs": "Автономные системы (ASN)",
+                "IPv4 prefixes": "Префиксы IPv4",
+                "IPv6 prefixes": "Префиксы IPv6",
+            }[label]
+            col.metric(display_label, f"{value:,}")
         st.caption(f"Снимок данных по стране: {data.get('query_time', 'последние доступные данные')} · Узбекистан")
     except RIPEstatError as exc:
         st.warning(f"Данные RIPEstat временно недоступны: {exc}")
@@ -156,17 +161,22 @@ def country_page() -> None:
     with left:
         fig = px.choropleth(
             frame, locations="ISO-3", color=metric, hover_name="Country",
-            color_continuous_scale="Tealgrn", title=f"{metric} in selected countries",
+            color_continuous_scale="Tealgrn", title=f"{ {'ASNs': 'Количество ASN', 'IPv4 prefixes': 'Количество префиксов IPv4', 'IPv6 prefixes': 'Количество префиксов IPv6'}[metric] } по выбранным странам",
         )
         fig.update_layout(margin=dict(l=0, r=0, t=50, b=0), geo=dict(showframe=False, showcoastlines=True))
         st.plotly_chart(fig, use_container_width=True)
     with right:
-        melted = frame.melt(id_vars="Country", value_vars=["Номера автономных систем (ASN)", "Префиксы IPv4", "Префиксы IPv6"], var_name="Resource", value_name="Count")
-        fig = px.bar(melted, x="Country", y="Count", color="Resource", barmode="group", title="Resource counts")
+        melted = frame.melt(id_vars="Country", value_vars=["ASNs", "IPv4 prefixes", "IPv6 prefixes"], var_name="Ресурс", value_name="Количество")
+        fig = px.bar(melted, x="Country", y="Count", color="Resource", barmode="group", title="Количество интернет-ресурсов")
         fig.update_layout(margin=dict(l=0, r=0, t=50, b=0), legend_title_text="")
         st.plotly_chart(fig, use_container_width=True)
 
-    st.dataframe(frame.drop(columns=["ISO-3"]), use_container_width=True, hide_index=True)
+    display_frame = frame.drop(columns=["ISO-3"]).rename(columns={
+        "Country": "Страна", "ASNs": "Автономные системы (ASN)",
+        "IPv4 prefixes": "Префиксы IPv4", "IPv6 prefixes": "Префиксы IPv6",
+        "Snapshot": "Дата снимка",
+    })
+    st.dataframe(display_frame, use_container_width=True, hide_index=True)
     st.info("Это количество ресурсов в реестрах. Оно не отражает объём трафика, скорость и качество интернета или маршрут конкретного пользователя.")
     source_note()
 
