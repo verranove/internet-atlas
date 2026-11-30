@@ -109,9 +109,9 @@ def overview_page() -> None:
     with right:
         st.subheader("Сначала факты")
         st.markdown(
-            '<div class="atlas-note"><b>Важно:</b> a BGP relationship is not a physical cable route. '
-            'A service-flow diagram is not a verified map of private server locations. '
-            'We label measured facts, official statements and hypotheses separately.</div>',
+            '<div class="atlas-note"><b>Важно:</b> связь BGP не является физическим маршрутом кабеля. '
+            'Схема работы сервиса не подтверждает расположение частных серверов. '
+            'Измеренные факты, официальные заявления и гипотезы рассматриваются отдельно.</div>',
             unsafe_allow_html=True,
         )
         st.write("Основной регион исследования: **Узбекистан и Центральная Азия**.")
@@ -125,6 +125,14 @@ def country_page() -> None:
         "Страны",
         list(COUNTRIES),
         default=["Uzbekistan", "Kazakhstan", "Kyrgyzstan", "Tajikistan"],
+        format_func=lambda name: {
+            "Uzbekistan": "Узбекистан", "Kazakhstan": "Казахстан",
+            "Kyrgyzstan": "Кыргызстан", "Tajikistan": "Таджикистан",
+            "Afghanistan": "Афганистан", "Russia": "Россия",
+            "Türkiye": "Турция", "Germany": "Германия",
+            "United States": "США", "China": "Китай",
+            "India": "Индия", "Iran": "Иран",
+        }[name],
         max_selections=8,
     )
     if not selected:
@@ -137,7 +145,7 @@ def country_page() -> None:
         code, iso3 = COUNTRIES[name]
         try:
             data = country_data(code)
-            rows.append({"Country": name, "ISO-3": iso3, **counts(data), "Snapshot": data.get("query_time", "Latest")})
+            rows.append({"Country": name, "ISO-3": iso3, **counts(data), "Snapshot": data.get("query_time", "Последние данные")})
         except RIPEstatError as exc:
             st.warning(f"{name}: {exc}")
         progress.progress(index / len(selected), text=f"Проверена страна: {name}")
@@ -167,7 +175,8 @@ def country_page() -> None:
         st.plotly_chart(fig, use_container_width=True)
     with right:
         melted = frame.melt(id_vars="Country", value_vars=["ASNs", "IPv4 prefixes", "IPv6 prefixes"], var_name="Ресурс", value_name="Количество")
-        fig = px.bar(melted, x="Country", y="Count", color="Resource", barmode="group", title="Количество интернет-ресурсов")
+        melted = melted.rename(columns={"Country": "Страна"})
+        fig = px.bar(melted, x="Страна", y="Количество", color="Ресурс", barmode="group", title="Количество интернет-ресурсов")
         fig.update_layout(margin=dict(l=0, r=0, t=50, b=0), legend_title_text="")
         st.plotly_chart(fig, use_container_width=True)
 
