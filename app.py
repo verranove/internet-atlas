@@ -72,8 +72,8 @@ def counts(data: dict) -> dict[str, int]:
 
 def source_note() -> None:
     st.caption(
-        "Source: RIPE NCC RIPEstat. Registry resource counts are not internet-speed, "
-        "usage or service-quality measurements."
+        "Источник: RIPE NCC RIPEstat. Количество ресурсов в реестре не отражает скорость, "
+        "использование или качество интернет-соединения."
     )
 
 
@@ -145,7 +145,15 @@ def country_page() -> None:
         code, iso3 = COUNTRIES[name]
         try:
             data = country_data(code)
-            rows.append({"Country": name, "ISO-3": iso3, **counts(data), "Snapshot": data.get("query_time", "Последние данные")})
+            country_ru = {
+                "Uzbekistan": "Узбекистан", "Kazakhstan": "Казахстан",
+                "Kyrgyzstan": "Кыргызстан", "Tajikistan": "Таджикистан",
+                "Afghanistan": "Афганистан", "Russia": "Россия",
+                "Türkiye": "Турция", "Germany": "Германия",
+                "United States": "США", "China": "Китай",
+                "India": "Индия", "Iran": "Иран",
+            }[name]
+            rows.append({"Country": country_ru, "ISO-3": iso3, **counts(data), "Snapshot": data.get("query_time", "Последние данные")})
         except RIPEstatError as exc:
             st.warning(f"{name}: {exc}")
         progress.progress(index / len(selected), text=f"Проверена страна: {name}")
@@ -278,9 +286,9 @@ def services_page() -> None:
     for index, stage in enumerate(SERVICE_FLOWS[service], start=1):
         st.container(border=True).markdown(f"**{index}. {stage}**")
     st.warning(
-        "This is a conceptual flow, not a verified list of private server locations. "
-        "Game endpoints and regions can change. We will publish provider-specific details "
-        "only when supported by official documentation or repeatable measurements."
+        "Это концептуальная схема, а не подтверждённый список расположения частных серверов. "
+        "Игровые серверы и регионы могут меняться. Сведения о конкретных провайдерах "
+        "будут публиковаться только при наличии официальной документации или повторяемых измерений."
     )
     if service == "Telegram":
         st.markdown("[Технический FAQ Telegram](https://core.telegram.org/techfaq)")
@@ -309,9 +317,9 @@ def outages_page() -> None:
     st.caption("Эти команды помогают проверить доступность узла, маршрут и работу DNS. Одного теста недостаточно, чтобы определить причину сбоя.")
     st.subheader("Источники данных о сбоях")
     st.markdown(
-        "- [IODA](https://ioda.inetintel.cc.gatech.edu/) — internet outage observations.\n"
-        "- [OONI](https://ooni.org/) — measurements of censorship and network interference.\n"
-        "- [RIPE Atlas](https://atlas.ripe.net/) — distributed active internet measurements."
+        "- [IODA](https://ioda.inetintel.cc.gatech.edu/) — наблюдение за перебоями в работе интернета.\n"
+        "- [OONI](https://ooni.org/) — измерения цензуры и сетевых ограничений.\n"
+        "- [RIPE Atlas](https://atlas.ripe.net/) — распределённые активные измерения интернета."
     )
 
 
@@ -322,7 +330,7 @@ def sources_page() -> None:
         **Данные в реальном времени в версии 0.1**
         - [RIPEstat Data API](https://stat.ripe.net/docs/data-api/ripestat-data-api)
         - [Country Resource List](https://stat.ripe.net/docs/data-api/api-endpoints/country-resource-list.html)
-        - [AS Главная](https://stat.ripe.net/docs/data-api/api-endpoints/as-overview.html)
+        - [AS Overview](https://stat.ripe.net/docs/data-api/api-endpoints/as-overview.html)
         - [ASN Neighbours](https://stat.ripe.net/docs/data-api/api-endpoints/asn-neighbours.html)
 
         **Дополнительные источники для исследования**
